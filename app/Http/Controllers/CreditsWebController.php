@@ -32,6 +32,8 @@ class CreditsWebController extends Controller
      */
     public function show(Request $request)
     {
+        abort_unless(config('billing.enabled', false), 404);
+
         $user = User::findOrFail($request->query('user'));
         $request->session()->put('credits_web_user_id', $user->id);
 
@@ -43,6 +45,8 @@ class CreditsWebController extends Controller
      */
     public function initiatePayment(Request $request)
     {
+        abort_unless(config('billing.enabled', false), 404);
+
         $request->validate([
             'plan_id'  => 'required|integer|exists:credit_plans,id',
             'quantity' => 'nullable|integer|min:1|max:100',
@@ -80,6 +84,8 @@ class CreditsWebController extends Controller
      */
     public function callback(Request $request)
     {
+        abort_unless(config('billing.enabled', false), 404);
+
         $payment = Payment::where('paystack_reference', $request->query('reference'))->firstOrFail();
 
         abort_unless(

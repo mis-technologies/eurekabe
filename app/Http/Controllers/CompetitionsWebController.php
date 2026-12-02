@@ -17,6 +17,8 @@ class CompetitionsWebController extends Controller
 {
     public function callback(Request $request, StudentCompetitionController $competitions)
     {
+        abort_unless(config('billing.enabled', false), 404);
+
         $request->merge(['reference' => $request->query('reference')]);
 
         $response = $competitions->confirmPayment($request);

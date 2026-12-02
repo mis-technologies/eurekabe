@@ -39,6 +39,10 @@ class CreditService
      */
     public function notifyLowBalance(User $user): void
     {
+        if (!config('billing.enabled', false)) {
+            return;
+        }
+
         $account = $this->getAccount($user);
 
         if ($account->low_balance_notified_at?->gt(now()->subHours(24))) {
@@ -65,6 +69,10 @@ class CreditService
      */
     public function canAfford(User $user, string $featureKey, int $multiplier = 1): bool
     {
+        if (!config('billing.enabled', false)) {
+            return true;
+        }
+
         $account = $this->getAccount($user);
 
         return $account->balance >= $this->getCost($featureKey, $multiplier);
@@ -78,6 +86,10 @@ class CreditService
      */
     public function deduct(User $user, string $featureKey, int $multiplier = 1, ?string $description = null): bool
     {
+        if (!config('billing.enabled', false)) {
+            return true;
+        }
+
         $cost = $this->getCost($featureKey, $multiplier);
 
         return DB::transaction(function () use ($user, $featureKey, $multiplier, $description, $cost) {
@@ -109,6 +121,10 @@ class CreditService
      */
     public function refund(User $user, string $featureKey, int $multiplier = 1): void
     {
+        if (!config('billing.enabled', false)) {
+            return;
+        }
+
         $account = $this->getAccount($user);
         $cost    = $this->getCost($featureKey, $multiplier);
         $newBalance = $account->balance + $cost;

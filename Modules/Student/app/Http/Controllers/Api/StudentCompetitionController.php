@@ -38,14 +38,17 @@ class StudentCompetitionController extends Controller
 
         $competitions = $query->latest()->paginate(20);
 
+        $billingEnabled = config('billing.enabled', false);
+
         return response()->json([
             'status' => 'success',
             'data' => $competitions->map(fn ($c) => array_merge(
                 $c->toArray(),
                 [
+                    'price' => $billingEnabled ? $c->price : 0,
                     'window_status' => $c->window_status,
                     'is_within_window' => $c->isWithinWindow(),
-                    'price_display' => $c->price > 0 ? number_format($c->price, 2) : 'Free',
+                    'price_display' => ($billingEnabled && $c->price > 0) ? number_format($c->price, 2) : 'Free',
                 ]
             )),
         ]);
@@ -63,14 +66,17 @@ class StudentCompetitionController extends Controller
             ->where('user_id', $user->id)
             ->first();
 
+        $billingEnabled = config('billing.enabled', false);
+
         return response()->json([
             'status' => 'success',
             'data' => array_merge(
                 $competition->toArray(),
                 [
+                    'price' => $billingEnabled ? $competition->price : 0,
                     'window_status' => $competition->window_status,
                     'is_within_window' => $competition->isWithinWindow(),
-                    'price_display' => $competition->price > 0 ? number_format($competition->price, 2) : 'Free',
+                    'price_display' => ($billingEnabled && $competition->price > 0) ? number_format($competition->price, 2) : 'Free',
                 ]
             ),
             'my_status' => $myParticipant?->status,
@@ -97,8 +103,8 @@ class StudentCompetitionController extends Controller
             return response()->json(['status' => 'error', 'message' => 'This competition has ended.'], 400);
         }
 
-        // Free competition — join directly
-        if ($competition->price <= 0) {
+        // Free competition (or billing disabled) — join directly
+        if (!config('billing.enabled', false) || $competition->price <= 0) {
             $participant = CompetitionParticipant::create([
                 'user_id'        => $user->id,
                 'competition_id' => $competition->id,
@@ -128,6 +134,10 @@ class StudentCompetitionController extends Controller
      */
     public function initiatePayment(Request $request, Competition $competition)
     {
+        if (!config('billing.enabled', false)) {
+            return $this->join($request, $competition);
+        }
+
         $user = Auth::user();
 
         $existing = CompetitionParticipant::where('competition_id', $competition->id)
@@ -170,6 +180,10 @@ class StudentCompetitionController extends Controller
      */
     public function requestEntryPaymentEmail(Request $request, Competition $competition)
     {
+        if (!config('billing.enabled', false)) {
+            return $this->join($request, $competition);
+        }
+
         $user = Auth::user();
 
         $existing = CompetitionParticipant::where('competition_id', $competition->id)
