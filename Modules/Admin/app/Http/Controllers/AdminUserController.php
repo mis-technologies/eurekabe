@@ -43,7 +43,9 @@ class AdminUserController extends Controller
             ->limit(10)
             ->get();
 
-        return view('admin::users.show', compact('user', 'creditAccount', 'recentExams'));
+        $schools = School::orderBy('name')->get(['id', 'name']);
+
+        return view('admin::users.show', compact('user', 'creditAccount', 'recentExams', 'schools'));
     }
 
     public function update(Request $request, $id)
