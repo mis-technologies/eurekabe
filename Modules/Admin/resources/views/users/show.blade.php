@@ -97,7 +97,7 @@
             </div>
 
             <!-- Credit Account Card -->
-            @if($user->creditAccount)
+            @if($creditAccount)
             <div class="card mt-6">
                 <div class="card-header">
                     <h6 class="card-title">Credit Account</h6>
@@ -105,20 +105,20 @@
                 <div class="p-6 space-y-3 text-sm">
                     <div class="flex justify-between">
                         <span class="text-gray-500 dark:text-gray-400">Plan</span>
-                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $user->creditAccount->plan?->name ?? '—' }}</span>
+                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $creditAccount->plan?->name ?? '—' }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-500 dark:text-gray-400">Balance</span>
-                        <span class="font-semibold text-primary">{{ number_format($user->creditAccount->balance ?? 0) }}</span>
+                        <span class="font-semibold text-primary">{{ number_format($creditAccount->balance ?? 0) }}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-500 dark:text-gray-400">Monthly Allowance</span>
-                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ number_format($user->creditAccount->plan?->monthly_credits ?? 0) }}</span>
+                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ number_format($creditAccount->plan?->monthly_credits ?? 0) }}</span>
                     </div>
-                    @if($user->creditAccount->next_reset_at)
+                    @if($creditAccount->next_reset_at)
                     <div class="flex justify-between">
                         <span class="text-gray-500 dark:text-gray-400">Next Reset</span>
-                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $user->creditAccount->next_reset_at?->format('d M Y') }}</span>
+                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ $creditAccount->next_reset_at?->format('d M Y') }}</span>
                     </div>
                     @endif
                 </div>
@@ -190,7 +190,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            @forelse($user->studentExams->take(10) as $attempt)
+                            @forelse($recentExams as $attempt)
                                 <tr>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800 dark:text-gray-200">
                                         {{ $attempt->exam?->title ?? '—' }}
